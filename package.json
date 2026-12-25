@@ -1,0 +1,44 @@
+{
+  "name": "splitsies",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm db:migrate && next dev",
+    "build": "next build",
+    "vercel-build": "pnpm db:migrate && next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "backup": "tsx --env-file=.env.turso scripts/copy-db.ts backup",
+    "restore": "tsx --env-file=.env.turso scripts/copy-db.ts restore"
+  },
+  "dependencies": {
+    "@libsql/client": "0.18.0",
+    "drizzle-orm": "0.45.4",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "drizzle-kit": "0.31.11",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "16.5.3",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.23.16",
+    "typescript": "^5",
+    "vite": "^6",
+    "vitest": "^3"
+  },
+  "packageManager": "pnpm@9.12.0"
+}

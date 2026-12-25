@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+  --color-brand: #0a5cff;
+  --color-sun: #ffb400;
+  --color-page: light-dark(#ffffff, #0e1116);
+  --color-panel: light-dark(#f3f4f6, #1a2029);
+  --color-ink: light-dark(#111318, #f2f3f5);
+  --color-soft: light-dark(#565b66, #aeb4bf);
+  --color-line: light-dark(#d5d8de, #363d49);
+  --color-link: light-dark(#0a4fdc, #8db4ff);
+  --color-owe: light-dark(#c91a14, #ff827c);
+  --color-lent: light-dark(#0b7a3b, #5fd08f);
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
+  body {
+    @apply bg-page text-ink antialiased;
+  }
+  button:not(:disabled),
+  select,
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-sun);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center rounded-full px-5 font-semibold disabled:opacity-60;
+  }
+  .btn-main {
+    @apply bg-sun text-black;
+  }
+  .btn-plain {
+    @apply border border-line bg-page;
+  }
+  /* 16px text stops iPhones from zooming in when a field is tapped. */
+  .field {
+    @apply block min-h-12 w-full min-w-0 rounded-lg border border-line bg-page px-3 text-base;
+  }
+  .label {
+    @apply mb-1 block font-semibold;
+  }
+  .rows {
+    @apply divide-y divide-line border-y border-line;
+  }
+}

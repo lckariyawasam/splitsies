@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Splitsies build plan</title>
+<meta name="claude:search" content="Build plan for Splitsies, a small Splitwise-style web app for splitting trip costs among friends. Covers features, screens, money rules, data model, stack, risks, build order and open decisions. Includes a working phone mock-up where you can mark settle-up payments as paid. White page with red, blue and amber line colours.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#f2f3f5);--soft:light-dark(#555,#b3b8c0);--line:light-dark(#d9d9d9,#343a44);--card:light-dark(#fff,#181d25);--blue:#0a5cff;--link:light-dark(#0a4fdc,#8db4ff);--red:light-dark(#d51e17,#ff827c);--amber:#ffb400}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(36px,5vw,68px) max(5vw,16px)}
+.in{max-width:1160px;margin:auto}
+h1,h2,h3,p,ul,ol{margin:0}
+h1{font-size:clamp(34px,5.4vw,52px);line-height:1.05;font-weight:800}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;font-weight:800;margin-bottom:12px;max-width:24ch}
+h3{font-size:18px;line-height:1.3;font-weight:800;margin-bottom:4px}
+p,li{max-width:68ch}
+a{color:var(--link)}
+code{font:.88em ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.hero{background:var(--blue);color:#fff}
+.hero .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,360px);gap:clamp(28px,5vw,72px);align-items:center;justify-content:space-between}
+.hero p{font-size:18px;margin-top:18px}
+.phone{background:#111;border-radius:42px;padding:11px;box-shadow:0 18px 0 #0008}
+.screen{background:var(--card);color:var(--ink);border-radius:32px;padding:22px 18px 18px}
+.screen h3{font-size:22px;margin:0}
+.screen small,.note{font-size:14px;color:var(--soft)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.row b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.neg{color:var(--red)}
+.sub{font-weight:800;margin:14px 0 2px}
+button{font:600 15px Figtree,system-ui,sans-serif;min-height:44px;padding:0 14px;border:0;border-radius:22px;background:var(--amber);color:#111;cursor:pointer;flex:none}
+button.done{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px var(--soft)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+nav{border-bottom:1px solid var(--line);background:var(--bg)}
+nav div{display:flex;gap:24px;overflow-x:auto;padding:0 max(5vw,16px)}
+nav a{flex:none;padding:12px 0;text-decoration:none;font-weight:600}
+@media(min-width:900px){nav{position:sticky;top:0;z-index:2}}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px clamp(24px,5vw,64px);margin-top:26px}
+.fill{background:light-dark(#f3f3f3,#181d25)}
+.out{background:var(--amber);color:#111}
+.out ul{columns:2;column-gap:48px;padding-left:20px;margin-top:14px}
+.out li{break-inside:avoid;margin-bottom:6px}
+table{border-collapse:collapse;width:100%;margin-top:22px}
+th,td{text-align:start;vertical-align:top;padding:11px 16px 11px 0;border-bottom:1px solid var(--line)}
+td:first-child{font-weight:600}
+.bars{margin-top:22px;max-width:760px}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center;margin:8px 0}
+.bar i{font-style:normal;font-weight:800;background:var(--blue);color:#fff;padding:8px 12px;border-radius:4px}
+.route{list-style:none;padding:0;margin-top:28px}
+.route li{max-width:none;position:relative;padding:0 0 28px 48px}
+.route li::before{content:"";position:absolute;left:9px;top:8px;bottom:-8px;width:8px;background:#e6261f}
+.route li:last-child::before{display:none}
+.route li::after{content:"";position:absolute;left:0;top:2px;width:26px;height:26px;border-radius:50%;background:var(--bg);border:6px solid var(--ink)}
+.route .check{color:var(--soft)}
+@media(max-width:760px){.hero .in,.grid{grid-template-columns:minmax(0,1fr)}.phone{max-width:360px;width:100%;margin:auto}.out ul{columns:1}}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr);gap:4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}}
+</style></head><body>
+<header class="band hero"><div class="in">
+<div><h1>Splitsies: split a trip, settle up, done</h1>
+<p>A phone-first website for you and your friends. Open a link, pick your name, add what you paid. At the end, the app gives you a short list of who pays whom.</p>
+<p>One Next.js app and one SQLite database, both on free plans. No accounts and no servers to look after.</p>
+<p><strong>Your part:</strong> check the four open decisions at the bottom. Each has a default, so building can start without waiting on them.</p></div>
+<div><div class="phone"><div class="screen" id="app"></div></div></div>
+</div></header>
+<nav aria-label="Sections"><div><a href="#features">Features</a><a href="#screens">Screens</a><a href="#money">Money rules</a><a href="#tech">Tech</a><a href="#data">Data</a><a href="#risks">Risks</a><a href="#build">Build order</a><a href="#decide">Decisions</a></div></nav>
+
+<section class="band" id="features"><div class="in"><h2>What the first version does</h2>
+<div class="grid">
+<div><h3>Join by link</h3><p>Someone creates a trip and drops the link in the group chat. You pick your name from the list or add yourself, and that phone remembers you. You can switch names later.</p></div>
+<div><h3>Add an expense</h3><p>Enter a title, amount, date and one payer, then choose who shares it. Split equally, by exact amounts, by shares or by percentages.</p></div>
+<div><h3>Settle up</h3><p>The app nets all debts into a short payment list. Mark a payment as paid and the balances update. Money moves outside the app.</p></div>
+<div><h3>See and undo changes</h3><p>Anyone in the trip can edit or delete anything. The history shows who changed what, with the old and new values and an undo button.</p></div>
+<div><h3>One currency per trip</h3><p>You choose it when you create the trip. It locks after the first expense, because changing it later would relabel amounts without converting them.</p></div>
+<div><h3>Find your trips again</h3><p>The home screen lists trips opened on that phone. On a new phone, reopen the link from the chat.</p></div>
+</div></div></section>
+
+<section class="band out"><div class="in"><h2>Left out on purpose</h2>
+<ul><li>Accounts, passwords and PINs</li><li>Currency conversion</li><li>Several payers on one expense. Enter two expenses instead.</li><li>Itemised receipts and photos</li><li>Categories and spending charts</li><li>Offline entry</li><li>Live updates and notifications</li><li>In-app payments</li></ul></div></section>
+
+<section class="band" id="screens"><div class="in"><h2>Five screens cover everything</h2>
+<table class="stack"><thead><tr><th>Screen</th><th>What is on it</th></tr></thead><tbody>
+<tr><td>Home</td><td>Trips on this device, a "New trip" button and a box to paste a trip link.</td></tr>
+<tr><td>Join</td><td>Trip name, the list of people and "I'm someone new". Appears once per phone.</td></tr>
+<tr><td>Trip</td><td>Your balance at the top, everyone's balances, then expenses with the newest first. The add button stays within thumb reach.</td></tr>
+<tr><td>Expense form</td><td>The same form adds and edits. It defaults to you as payer and an equal split with everyone, so a typical expense needs only a title and an amount.</td></tr>
+<tr><td>Settle up and history</td><td>Suggested payments with "Mark paid", and the change log with "Undo".</td></tr>
+</tbody></table></div></section>
+
+<section class="band fill" id="money"><div class="in"><h2>Money rules that keep balances at zero</h2>
+<div class="grid">
+<div><h3>Store whole cents</h3><p>Amounts are integers in the currency's smallest unit, never decimals. Yen has no cents, so the app stores whole yen.</p></div>
+<div><h3>Hand out leftover cents</h3><p>10.00 split three ways becomes 3.34, 3.33 and 3.33. The expense's ID decides who gets the extra cent, so it is not always the same person and never changes on reload.</p></div>
+<div><h3>Refuse splits that don't add up</h3><p>Exact amounts must equal the total and percentages must equal 100. The form shows what is left to assign, and the server checks again.</p></div>
+<div><h3>Calculate balances, don't store them</h3><p>Balance = paid for others and repaid, minus owed and received. The app works it out from the records on each load, so there is no saved total to go stale.</p></div>
+</div>
+<h3 style="margin-top:36px">How the sample trip settles</h3>
+<div class="bars"><div class="bar"><span>Direct debts</span><i style="width:100%">5 payments</i></div><div class="bar"><span>Netted</span><i style="width:60%">3 payments</i></div></div>
+<p>The app first pairs people whose debt and credit match exactly. It then has the person who owes most pay the person owed most, and repeats. For a group of <em>n</em> people this takes at most <em>n</em> − 1 payments. In rare cases a slower exhaustive search would find a shorter list, which isn't worth the extra code here.</p>
+</div></section>
+
+<section class="band" id="tech"><div class="in"><h2>One codebase, two free services</h2>
+<table class="stack"><thead><tr><th>Part</th><th>Choice</th><th>Why</th></tr></thead><tbody>
+<tr><td>App</td><td>Next.js with TypeScript</td><td>Server Components read data and Server Actions save it, so there is no separate API to write.</td></tr>
+<tr><td>Hosting</td><td>Vercel Hobby</td><td>Deploys from Git. Includes 1 million function calls and 100 GB of transfer a month. For personal, non-commercial use only.</td></tr>
+<tr><td>Database</td><td>Turso, hosted SQLite</td><td>Vercel functions have no lasting disk, so a plain SQLite file won't work there. The free plan has 5 GB of storage.</td></tr>
+<tr><td>Queries</td><td>Drizzle</td><td>Typed tables and migrations, with built-in support for Turso.</td></tr>
+<tr><td>Validation</td><td>Zod</td><td>The server checks every save, whatever the form sent.</td></tr>
+<tr><td>Styling</td><td>Tailwind CSS</td><td>No component library. Five screens don't need one.</td></tr>
+<tr><td>Tests</td><td>Vitest and one Playwright test</td><td>Unit tests for the money code. One browser test covers create, join, add and settle.</td></tr>
+</tbody></table>
+<p class="note" style="margin-top:14px">Limits checked 25 December 2026: <a href="https://vercel.com/docs/plans/hobby">Vercel Hobby</a>, <a href="https://turso.tech/pricing">Turso pricing</a>. Pin package versions when the build starts.</p>
+<div class="grid">
+<div><h3>Refreshing</h3><p>The trip reloads when you open it, come back to the tab or save. No polling and no open connections.</p></div>
+<div><h3>Saving on a bad signal</h3><p>A failed save keeps the form filled in and offers a retry. Each new expense gets its ID on the phone, so retrying can't add it twice.</p></div>
+<div><h3>Two people editing at once</h3><p>Each expense has a version number. If someone changed it after you opened it, the app shows their version instead of overwriting it.</p></div>
+<div><h3>Remembering you</h3><p>The server sets a long-lived cookie with your trips and chosen names. Safari can clear a site's local storage after seven days of use without a visit, so that isn't safe between trips.</p></div>
+</div></div></section>
+
+<section class="band fill" id="data"><div class="in"><h2>Six tables</h2>
+<table class="stack"><thead><tr><th>Table</th><th>Main columns</th></tr></thead><tbody>
+<tr><td>trips</td><td><code>id, link_token, name, currency, created_at</code></td></tr>
+<tr><td>members</td><td><code>id, trip_id, name, removed_at</code></td></tr>
+<tr><td>expenses</td><td><code>id, trip_id, title, amount, paid_by, split_type, spent_on, version, deleted_at</code></td></tr>
+<tr><td>expense_splits</td><td><code>expense_id, member_id, input_value, owed_amount</code></td></tr>
+<tr><td>payments</td><td><code>id, trip_id, from_member, to_member, amount, paid_at, deleted_at</code></td></tr>
+<tr><td>activity</td><td><code>id, trip_id, member_id, action, record_id, before_json, after_json, created_at</code></td></tr>
+</tbody></table>
+<p style="margin-top:18px"><code>input_value</code> keeps what you typed, such as 2 shares, so the edit form can show it again. Deleting only sets <code>deleted_at</code>, which is what makes undo possible. Each change and its history entry save in one transaction.</p>
+</div></section>
+
+<section class="band" id="risks"><div class="in"><h2>What no accounts will cost you</h2>
+<div class="grid">
+<div><h3>The link is the key</h3><p>Anyone who has it can read and edit the trip. The link holds a 128-bit random token, so nobody can guess it. Pages tell search engines not to index them and don't pass the address to other sites.</p></div>
+<div><h3>Names run on trust</h3><p>Anyone can pick anyone's name, so the history is a record among friends and not proof. That fits this group. It wouldn't fit strangers.</p></div>
+<div><h3>iPhone home screen icons</h3><p>A site added to the home screen may not share its memory with Safari, and links from chat open in Safari. The "paste a trip link" box on the home screen covers this.</p></div>
+<div><h3>Short backup window</h3><p>Turso's free plan can restore only the past day. Undo covers everyday mistakes, but a problem noticed later needs a separate copy.</p></div>
+</div></div></section>
+
+<section class="band" id="build"><div class="in"><h2>Build the money code first, and use it on a trip early</h2>
+<ol class="route">
+<li><h3>Money logic</h3><p>Splits, leftover cents, balances and settle-up as plain functions with no database.</p><p class="check">Done when tests on random trips always sum to zero and settling clears every balance.</p></li>
+<li><h3>Database and deployment</h3><p>Tables, migrations, and an almost empty app live on Vercel and connected to Turso.</p><p class="check">Done when creating a trip on the live site survives a redeploy.</p></li>
+<li><h3>Create, join and return</h3><p>New trip, invite link, name picker and the home list.</p><p class="check">Done when a second phone can join from a chat link.</p></li>
+<li><h3>Expenses and balances</h3><p>Add, edit and delete with all four split types, plus retry and edit-conflict handling.</p><p class="check">Done when a double tap or a retry creates only one expense.</p></li>
+<li><h3>Settle up, history and undo</h3><p>Suggested payments, "Mark paid", the change log and undo. Everything in the first version now works.</p><p class="check">Done when undoing any change restores the earlier balances.</p></li>
+<li><h3>Friends try it</h3><p>Home screen icon, empty and error states, then one real outing with a few people.</p><p class="check">Done when they can use it without you explaining it.</p></li>
+</ol></div></section>
+
+<section class="band fill" id="decide"><div class="in"><h2>Four decisions still open</h2>
+<table class="stack"><thead><tr><th>Question</th><th>Default if you don't mind</th></tr></thead><tbody>
+<tr><td>Can you replace a leaked link?</td><td>Yes. A "New link" button turns off the old one. Everyone then has to open the new link.</td></tr>
+<tr><td>Can you remove someone from a trip?</td><td>Only if their balance is zero. They stay in old expenses and disappear from new ones.</td></tr>
+<tr><td>Can you record a partial payment?</td><td>Yes. "Mark paid" fills in the suggested amount, and you can change it.</td></tr>
+<tr><td>How do you want backups?</td><td>A script that you run after each trip to save a copy of the database to your laptop. It can run on a schedule later.</td></tr>
+</tbody></table></div></section>
+<script>{
+const people=['Asha','Ben','Chloe','Dan'],spent=[['Apartment',0,480,[0,1,2,3]],['Dinner',1,96,[0,1,2,3]],['Car hire',2,150,[0,1,2]]];
+const net=people.map(()=>0),paid=new Set(),app=document.getElementById('app');
+for(const [,by,amt,who] of spent){net[by]+=amt;who.forEach(i=>net[i]-=amt/who.length)}
+const pays=[],left=[...net];
+while(left.some(x=>x)){const hi=left.indexOf(Math.max(...left)),lo=left.indexOf(Math.min(...left)),a=Math.min(left[hi],-left[lo]);pays.push([lo,hi,a]);left[hi]-=a;left[lo]+=a}
+const draw=()=>{const now=[...net];paid.forEach(k=>{const [f,t,a]=pays[k];now[f]+=a;now[t]-=a});
+app.innerHTML=`<h3>Lisbon weekend</h3><small>Sample trip, €${spent.reduce((s,e)=>s+e[2],0)} spent</small><p class="sub">Balances</p>`+people.map((p,i)=>`<div class="row"><span>${p}</span><b class="${now[i]<0?'neg':''}">${now[i]?(now[i]<0?'owes €':'gets €')+Math.abs(now[i]):'settled'}</b></div>`).join('')+`<p class="sub">Settle up</p>`+pays.map(([f,t,a],k)=>`<div class="row"><span>${people[f]} pays ${people[t]} <b>€${a}</b></span><button id="pay${k}" data-k="${k}" class="${paid.has(k)?'done':''}">${paid.has(k)?'Undo':'Mark paid'}</button></div>`).join('')};
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k;paid.has(k)?paid.delete(k):paid.add(k);draw();document.getElementById('pay'+k).focus()});
+draw();
+}</script></body></html>
