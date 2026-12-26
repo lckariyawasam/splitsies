@@ -52,4 +52,26 @@
   .rows {
     @apply divide-y divide-line border-y border-line;
   }
+  /* Stays hidden for a moment, then fades in and pulses. */
+  .skeleton {
+    animation:
+      skeleton-in 200ms 150ms both,
+      skeleton-pulse 1.6s 350ms ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton {
+      animation: skeleton-in 1ms 150ms both;
+    }
+  }
+}
+
+@keyframes skeleton-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.5;
+  }
 }

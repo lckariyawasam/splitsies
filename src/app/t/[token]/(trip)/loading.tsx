@@ -1,3 +1,5 @@
+import { TabSkeleton } from "@/components/skeleton";
+
 export default function Loading() {
-  return <p className="text-soft">Loading…</p>;
+  return <TabSkeleton />;
 }
